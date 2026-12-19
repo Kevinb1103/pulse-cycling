@@ -1,0 +1,45 @@
+:root {
+    --brand-dark: #111111;
+    --brand-red: #E63946;
+    --brand-light: #F8F9FA;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Animación de pulso para el logo SVG */
+.pulse-svg path {
+    stroke-dasharray: 200;
+    stroke-dashoffset: 0;
+    animation: pulse-beat 3s ease-in-out infinite;
+}
+
+@keyframes pulse-beat {
+    0%, 100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+    50% {
+        stroke-dashoffset: 100;
+        opacity: 0.85;
+    }
+}
+
+/* Scrollbar limpia para el carrito */
+#cart-items::-webkit-scrollbar {
+    width: 6px;
+}
+
+#cart-items::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#cart-items::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}
+
+#cart-items::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
