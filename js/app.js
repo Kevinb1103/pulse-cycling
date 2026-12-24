@@ -1,26 +1,71 @@
-// Estado global
+let products = [];
 let cart = [];
-let activeCategory = "Todos";
-let products = []; // Se llena desde Supabase
+let activeCategory = "Todas";
 
-// Formatear dinero en Pesos Chilenos (CLP)
-const formatCLP = (amount) => {
-    return "$" + amount.toLocaleString("es-CL");
-};
+// Elementos del DOM
+const servicesGrid = document.getElementById("services-grid");
+const productsGrid = document.getElementById("products-grid");
+const categoryFilters = document.getElementById("category-filters");
+const bookingServiceSelect = document.getElementById("booking-service");
+const bookingForm = document.getElementById("booking-form");
 
-// Inicialización cuando carga el DOM
+const cartToggle = document.getElementById("cart-toggle");
+const cartClose = document.getElementById("cart-close");
+const cartOverlay = document.getElementById("cart-overlay");
+const cartDrawer = document.getElementById("cart-drawer");
+const cartItemsContainer = document.getElementById("cart-items");
+const cartCount = document.getElementById("cart-count");
+const cartTotal = document.getElementById("cart-total");
+const checkoutBtn = document.getElementById("checkout-btn");
+
+// Inicialización
 document.addEventListener("DOMContentLoaded", async () => {
+    // 1. Dibujamos los íconos de inmediato para que el carrito nunca desaparezca
+    if (window.lucide) lucide.createIcons();
+
     renderServices();
     setupEventListeners();
     setupTracking();
-    await fetchProducts(); // Cargamos productos reales desde la nube
-    lucide.createIcons();
+    updateCartUI();
+    await fetchProducts();
+
+    if (window.lucide) lucide.createIcons();
 });
 
-// 1. Traer productos desde Supabase
+// --- 1. SERVICIOS DE TALLER ---
+function renderServices() {
+    if (!servicesGrid || typeof SERVICES === "undefined") return;
+
+    servicesGrid.innerHTML = SERVICES.map(service => `
+        <div class="bg-[#F8F9FA] rounded-3xl p-8 border border-gray-200 hover:border-[#E63946] transition group flex flex-col justify-between">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-[#111111] text-white group-hover:bg-[#E63946] transition flex items-center justify-center mb-6">
+                    <i data-lucide="${service.icon || 'wrench'}" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-xl font-black mb-2">${service.name}</h3>
+                <p class="text-gray-600 text-sm mb-6">${service.description}</p>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                <span class="text-2xl font-black text-[#111111]">$${service.price.toLocaleString("es-CL")}</span>
+                <a href="#contacto" class="text-sm font-bold text-[#E63946] hover:underline flex items-center gap-1">
+                    Agendar <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    `).join("");
+
+    if (bookingServiceSelect) {
+        bookingServiceSelect.innerHTML = SERVICES.map(s => `
+            <option value="${s.name} ($${s.price.toLocaleString("es-CL")})">${s.name} - $${s.price.toLocaleString("es-CL")}</option>
+        `).join("");
+    }
+}
+
+// --- 2. PRODUCTOS DESDE SUPABASE ---
 async function fetchProducts() {
-    const grid = document.getElementById("products-grid");
-    grid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">Cargando productos...</p>`;
+    if (!productsGrid) return;
+
+    productsGrid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">Cargando productos...</p>`;
 
     const { data, error } = await supabaseClient
         .from('products')
@@ -29,119 +74,112 @@ async function fetchProducts() {
 
     if (error) {
         console.error("Error cargando productos:", error);
-        grid.innerHTML = `<p class="col-span-full text-center text-red-500 py-8">Error al cargar la tienda.</p>`;
+        productsGrid.innerHTML = `<p class="col-span-full text-center text-red-500 py-8">Error al cargar la tienda.</p>`;
         return;
     }
 
-    products = data;
-    renderFilters();
+    products = data || [];
+    renderCategoryFilters();
     renderProducts();
 }
 
-// 2. Renderizar Servicios (vienen de js/data.js)
-function renderServices() {
-    const grid = document.getElementById("services-grid");
-    const select = document.getElementById("booking-service");
+function renderCategoryFilters() {
+    if (!categoryFilters) return;
+    const categories = ["Todas", ...new Set(products.map(p => p.category))];
 
-    grid.innerHTML = SERVICES.map(service => `
-        <div class="p-8 rounded-2xl border ${service.featured ? 'border-[#E63946] bg-[#111111] text-white shadow-xl' : 'border-gray-200 bg-white text-[#111111]'} flex flex-col transition hover:-translate-y-1">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6 ${service.featured ? 'bg-[#E63946] text-white' : 'bg-gray-100 text-[#E63946]'}">
-                <i data-lucide="${service.icon}" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-xl font-bold mb-2">${service.name}</h3>
-            <p class="${service.featured ? 'text-gray-300' : 'text-gray-600'} text-sm mb-6 flex-1">${service.description}</p>
-            <div class="flex items-end justify-between mt-auto pt-4 border-t ${service.featured ? 'border-white/10' : 'border-gray-100'}">
-                <div>
-                    <span class="text-xs uppercase tracking-wider ${service.featured ? 'text-gray-400' : 'text-gray-500'}">Desde</span>
-                    <p class="text-2xl font-black">${formatCLP(service.price)}</p>
-                </div>
-                <button onclick="selectServiceForBooking('${service.name}')" class="px-4 py-2 rounded-lg text-sm font-bold transition ${service.featured ? 'bg-white text-[#111111] hover:bg-gray-200' : 'bg-[#111111] text-white hover:bg-[#E63946]'}">
-                    Agendar
-                </button>
-            </div>
-        </div>
-    `).join("");
-
-    select.innerHTML = SERVICES.map(s => `<option value="${s.name}">${s.name} (${formatCLP(s.price)})</option>`).join("");
-}
-
-// Preseleccionar servicio y hacer scroll al formulario
-function selectServiceForBooking(serviceName) {
-    document.getElementById("booking-service").value = serviceName;
-    document.getElementById("contacto").scrollIntoView({ behavior: "smooth" });
-}
-
-// 3. Renderizar Filtros de Categoría
-function renderFilters() {
-    const categories = ["Todos", ...new Set(products.map(p => p.category))];
-    const container = document.getElementById("category-filters");
-
-    container.innerHTML = categories.map(cat => `
-        <button onclick="filterProducts('${cat}')" 
-            class="px-4 py-2 rounded-full text-sm font-bold transition ${activeCategory === cat ? 'bg-[#111111] text-white' : 'bg-white text-gray-600 hover:bg-gray-200 border border-gray-200'}">
+    categoryFilters.innerHTML = categories.map(cat => `
+        <button
+            onclick="filterByCategory('${cat}')"
+            class="px-4 py-2 rounded-full text-sm font-bold transition ${
+                activeCategory === cat
+                    ? "bg-[#111111] text-white"
+                    : "bg-white text-gray-600 border border-gray-200 hover:border-[#E63946]"
+            }"
+        >
             ${cat}
         </button>
     `).join("");
 }
 
-function filterProducts(category) {
+window.filterByCategory = (category) => {
     activeCategory = category;
-    renderFilters();
+    renderCategoryFilters();
     renderProducts();
-}
+};
 
-// 4. Renderizar Productos
 function renderProducts() {
-    const grid = document.getElementById("products-grid");
-    const filtered = activeCategory === "Todos" 
-        ? products 
+    if (!productsGrid) return;
+
+    const filtered = activeCategory === "Todas"
+        ? products
         : products.filter(p => p.category === activeCategory);
 
     if (filtered.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">No hay productos en esta categoría aún.</p>`;
+        productsGrid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">No hay productos en esta categoría.</p>`;
         return;
     }
 
-    grid.innerHTML = filtered.map(product => `
-        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col group transition hover:shadow-lg">
-            <div class="h-48 overflow-hidden bg-gray-100 relative">
-                <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                <span class="absolute top-3 left-3 bg-[#111111]/80 backdrop-blur-sm text-white text-[10px] font-bold uppercase px-2.5 py-1 rounded-full">
-                    ${product.category}
-                </span>
+    productsGrid.innerHTML = filtered.map(p => `
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-lg transition flex flex-col">
+            <div class="aspect-square bg-gray-100 overflow-hidden">
+                <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
             </div>
-            <div class="p-5 flex-1 flex flex-col">
-                <h3 class="font-bold text-gray-900 mb-1 leading-snug">${product.name}</h3>
-                <p class="text-xl font-black text-[#E63946] mb-4 mt-auto">${formatCLP(product.price)}</p>
-                <button onclick="addToCart(${product.id})" class="w-full py-2.5 bg-[#111111] hover:bg-[#E63946] text-white text-sm font-bold rounded-xl transition flex items-center justify-center gap-2">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    Agregar
-                </button>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#E63946]">${p.category}</span>
+                    <h3 class="font-bold text-lg leading-snug mt-1 mb-2">${p.name}</h3>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                    <span class="text-xl font-black">$${p.price.toLocaleString("es-CL")}</span>
+                    <button
+                        onclick="addToCart(${p.id})"
+                        class="px-4 py-2 bg-[#111111] hover:bg-[#E63946] text-white text-xs font-bold rounded-xl transition flex items-center gap-1"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4"></i> Agregar
+                    </button>
+                </div>
             </div>
         </div>
     `).join("");
 
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
 }
 
-// 5. Lógica del Carrito
-function addToCart(productId) {
+// --- 3. CARRITO DE COMPRAS ---
+function setupEventListeners() {
+    if (cartToggle) cartToggle.addEventListener("click", openCart);
+    if (cartClose) cartClose.addEventListener("click", closeCart);
+    if (cartOverlay) cartOverlay.addEventListener("click", closeCart);
+    if (checkoutBtn) checkoutBtn.addEventListener("click", sendOrderWhatsApp);
+    if (bookingForm) bookingForm.addEventListener("submit", sendBookingWhatsApp);
+}
+
+function openCart() {
+    cartOverlay.classList.remove("hidden");
+    cartDrawer.classList.remove("translate-x-full");
+}
+
+function closeCart() {
+    cartOverlay.classList.add("hidden");
+    cartDrawer.classList.add("translate-x-full");
+}
+
+window.addToCart = (productId) => {
     const product = products.find(p => p.id === productId);
     if (!product) return;
 
     const existing = cart.find(item => item.id === productId);
-
     if (existing) {
-        existing.qty++;
+        existing.qty += 1;
     } else {
         cart.push({ ...product, qty: 1 });
     }
 
     updateCartUI();
     openCart();
-}
+};
 
-function updateQty(productId, delta) {
+window.changeQty = (productId, delta) => {
     const item = cart.find(i => i.id === productId);
     if (!item) return;
 
@@ -149,95 +187,80 @@ function updateQty(productId, delta) {
     if (item.qty <= 0) {
         cart = cart.filter(i => i.id !== productId);
     }
+
     updateCartUI();
-}
+};
 
 function updateCartUI() {
-    const countEl = document.getElementById("cart-count");
-    const itemsEl = document.getElementById("cart-items");
-    const totalEl = document.getElementById("cart-total");
-    const checkoutBtn = document.getElementById("checkout-btn");
-
-    const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
     const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-    countEl.textContent = totalQty;
-    totalEl.textContent = formatCLP(totalPrice);
-    checkoutBtn.disabled = cart.length === 0;
+    if (cartCount) cartCount.textContent = totalItems;
+    if (cartTotal) cartTotal.textContent = `$${totalPrice.toLocaleString("es-CL")}`;
+    if (checkoutBtn) checkoutBtn.disabled = cart.length === 0;
+
+    if (!cartItemsContainer) return;
 
     if (cart.length === 0) {
-        itemsEl.innerHTML = `
-            <div class="text-center text-gray-400 py-12">
-                <i data-lucide="shopping-cart" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
-                <p>Tu carrito está vacío</p>
-            </div>
-        `;
-    } else {
-        itemsEl.innerHTML = cart.map(item => `
-            <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-xl border border-gray-100">
-                <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg">
-                <div class="flex-1">
-                    <h4 class="text-sm font-bold leading-tight">${item.name}</h4>
-                    <p class="text-sm font-black text-[#E63946]">${formatCLP(item.price * item.qty)}</p>
-                </div>
-                <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-2 py-1">
-                    <button onclick="updateQty(${item.id}, -1)" class="text-gray-500 hover:text-black font-bold px-1">-</button>
-                    <span class="text-sm font-bold w-4 text-center">${item.qty}</span>
-                    <button onclick="updateQty(${item.id}, 1)" class="text-gray-500 hover:text-black font-bold px-1">+</button>
-                </div>
-            </div>
-        `).join("");
+        cartItemsContainer.innerHTML = `<p class="text-center text-gray-400 py-10">Tu carrito está vacío.</p>`;
+        return;
     }
-    lucide.createIcons();
+
+    cartItemsContainer.innerHTML = cart.map(item => `
+        <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-xl border border-gray-100">
+            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-lg object-cover bg-white">
+            <div class="flex-1 min-w-0">
+                <h4 class="font-bold text-sm truncate">${item.name}</h4>
+                <p class="text-sm font-black text-[#E63946]">$${(item.price * item.qty).toLocaleString("es-CL")}</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-200 font-bold hover:bg-gray-100">-</button>
+                <span class="text-sm font-bold w-4 text-center">${item.qty}</span>
+                <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-gray-200 font-bold hover:bg-gray-100">+</button>
+            </div>
+        </div>
+    `).join("");
 }
 
-// 6. Eventos y WhatsApp
-function openCart() {
-    document.getElementById("cart-overlay").classList.remove("hidden");
-    document.getElementById("cart-drawer").classList.remove("translate-x-full");
-}
+function sendOrderWhatsApp() {
+    if (cart.length === 0) return;
 
-function closeCart() {
-    document.getElementById("cart-overlay").classList.add("hidden");
-    document.getElementById("cart-drawer").classList.add("translate-x-full");
-}
+    const phone = (typeof STORE_CONFIG !== "undefined" && STORE_CONFIG.whatsapp)
+        ? STORE_CONFIG.whatsapp
+        : "56912345678";
 
-function setupEventListeners() {
-    document.getElementById("cart-toggle").addEventListener("click", openCart);
-    document.getElementById("cart-close").addEventListener("click", closeCart);
-    document.getElementById("cart-overlay").addEventListener("click", closeCart);
-
-    // Finalizar compra por WhatsApp
-    document.getElementById("checkout-btn").addEventListener("click", () => {
-        if (cart.length === 0) return;
-        let msg = `Hola *${CONFIG.storeName}*, quiero realizar el siguiente pedido:\n\n`;
-        cart.forEach(item => {
-            msg += `- ${item.qty}x ${item.name} (${formatCLP(item.price * item.qty)})\n`;
-        });
-        const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
-        msg += `\n*Total estimado: ${formatCLP(total)}*`;
-
-        window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+    let message = "Hola Pulse Cycling! Quiero realizar el siguiente pedido:\n\n";
+    cart.forEach(item => {
+        message += `- ${item.qty}x ${item.name} ($${(item.price * item.qty).toLocaleString("es-CL")})\n`;
     });
 
-    // Formulario de agendamiento
-    document.getElementById("booking-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("booking-name").value;
-        const bike = document.getElementById("booking-bike").value;
-        const service = document.getElementById("booking-service").value;
-        const notes = document.getElementById("booking-notes").value;
+    const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    message += `\nTotal estimado: $${total.toLocaleString("es-CL")}`;
 
-        let msg = `Hola *${CONFIG.storeName}*, quiero agendar un servicio:\n\n`;
-        msg += `*Nombre:* ${name}\n`;
-        msg += `*Bicicleta:* ${bike}\n`;
-        msg += `*Servicio:* ${service}\n`;
-        if (notes) msg += `*Comentarios:* ${notes}\n`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank");
+}
 
-        window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
-    });
+function sendBookingWhatsApp(e) {
+    e.preventDefault();
+    const phone = (typeof STORE_CONFIG !== "undefined" && STORE_CONFIG.whatsapp)
+        ? STORE_CONFIG.whatsapp
+        : "56912345678";
 
-    // --- SEGUIMIENTO DE BICICLETA EN TALLER ---
+    const name = document.getElementById("booking-name").value;
+    const bike = document.getElementById("booking-bike").value;
+    const service = document.getElementById("booking-service").value;
+    const notes = document.getElementById("booking-notes").value;
+
+    let message = `Hola Pulse Cycling! Quiero agendar una hora en taller:\n\n`;
+    message += `Nombre: ${name}\n`;
+    message += `Bicicleta: ${bike}\n`;
+    message += `Servicio: ${service}\n`;
+    if (notes) message += `Comentarios: ${notes}\n`;
+
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank");
+}
+
+// --- 4. SEGUIMIENTO DE BICICLETA EN TALLER ---
 function setupTracking() {
     const form = document.getElementById("tracking-form");
     if (!form) return;
@@ -267,7 +290,6 @@ function setupTracking() {
             return;
         }
 
-        // Pasos de progreso
         const steps = ["Recibida", "En Diagnóstico", "Esperando Repuesto", "Lista para Retiro"];
         const currentIndex = steps.indexOf(data.status);
 
@@ -307,5 +329,4 @@ function setupTracking() {
             ` : ''}
         `;
     });
-}
 }

@@ -53,8 +53,13 @@
     </header>
 
     <!-- Hero Section -->
+    <!-- Hero Section con imagen de fondo -->
     <section class="pt-32 pb-20 md:pt-44 md:pb-32 bg-[#111111] text-white relative overflow-hidden">
-        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#E63946_1px,transparent_1px)] [background-size:24px_24px]"></div>
+        <!-- Imagen de fondo más visible -->
+        <img src="img/banner.jpeg" alt="Pulse Cycling Ruta" class="absolute inset-0 w-full h-full object-cover object-center opacity-70 brightness-125">
+        <!-- Filtro más suave para no taparla -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#111111]/60 via-[#111111]/35 to-[#111111]"></div>
+
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
             <span class="inline-block py-1 px-3 rounded-full bg-[#E63946]/20 text-[#E63946] text-xs font-bold uppercase tracking-widest mb-6 border border-[#E63946]/30">
                 Especialistas en Ruta & Triatlón (TT)
@@ -63,7 +68,7 @@
                 Lleva tu bicicleta al <br class="hidden md:block">
                 <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">siguiente nivel.</span>
             </h1>
-            <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-10">
+            <p class="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-10">
                 Servicio técnico de precisión, mantenciones completas y equipamiento deportivo seleccionado para rendir al máximo en cada kilómetro.
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
@@ -131,19 +136,24 @@
         </div>
     </section>
 
-    <!-- Sección Agendar / Contacto -->
-    <section id="contacto" class="py-20 bg-[#111111] text-white">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white/5 border border-white/10 rounded-3xl p-8 md:p-12">
+    <!-- Sección Agendar / Contacto con fondo de cadena -->
+    <section id="contacto" class="py-20 bg-[#111111] text-white relative overflow-hidden">
+        <!-- Imagen de fondo (Cadena) -->
+        <img src="img/cadena.jpeg" alt="Transmisión Pulse Cycling" class="absolute inset-0 w-full h-full object-cover object-center opacity-35">
+        <!-- Filtro oscuro para que el formulario destaque -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#111111]/85 via-[#111111]/70 to-[#111111]/90"></div>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="bg-[#111111]/70 backdrop-blur-md border border-white/15 rounded-3xl p-8 md:p-12 shadow-2xl">
                 <div class="text-center mb-10">
                     <h2 class="text-3xl font-black tracking-tight mb-3">Agenda tu hora en taller</h2>
-                    <p class="text-gray-400">Completa los datos y te redirigiremos a WhatsApp para confirmar disponibilidad.</p>
+                    <p class="text-gray-300">Completa los datos y te redirigiremos a WhatsApp para confirmar disponibilidad.</p>
                 </div>
                 <form id="booking-form" class="space-y-6">
                     <div class="grid md:grid-cols-2 gap-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-2">Nombre</label>
-                            <input type="text" id="booking-name" required placeholder="Ej: Camilo Pérez" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#E63946]">
+                            <input type="text" id="booking-name" required placeholder="Ej: Camilo Pérez" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:outline-none focus:border-[#E63946]">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-300 mb-2">Tipo de Bicicleta</label>
@@ -162,7 +172,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-300 mb-2">Comentarios o síntomas de la bici</label>
-                        <textarea id="booking-notes" rows="3" placeholder="Ej: Salto de cadena en piñón pequeño, ruido en motor..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#E63946]"></textarea>
+                        <textarea id="booking-notes" rows="3" placeholder="Ej: Salto de cadena en piñón pequeño, ruido en motor..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:outline-none focus:border-[#E63946]"></textarea>
                     </div>
                     <button type="submit" class="w-full py-4 bg-[#E63946] hover:bg-red-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2">
                         <i data-lucide="message-circle" class="w-5 h-5"></i>
