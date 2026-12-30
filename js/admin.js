@@ -143,7 +143,10 @@ async function loadAdminProducts() {
         <tr class="hover:bg-gray-50">
             <td class="px-6 py-4 flex items-center gap-3">
                 <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-gray-100">
-                <span class="font-bold">${p.name}</span>
+                <div>
+                    <span class="font-bold block">${p.name}</span>
+                    ${p.description ? `<span class="text-xs text-gray-400 line-clamp-1">${p.description}</span>` : ""}
+                </div>
             </td>
             <td class="px-6 py-4">${p.category}</td>
             <td class="px-6 py-4 font-bold text-[#E63946]">$${p.price.toLocaleString("es-CL")}</td>
@@ -196,6 +199,7 @@ productForm.addEventListener("submit", async (e) => {
             name: document.getElementById("prod-name").value,
             category: document.getElementById("prod-category").value,
             price: parseInt(document.getElementById("prod-price").value),
+            description: document.getElementById("prod-description").value.trim(), // <-- NUEVA LÍNEA
             image: imageUrl
         };
 
@@ -225,7 +229,8 @@ window.editProduct = (p) => {
     document.getElementById("prod-name").value = p.name;
     document.getElementById("prod-category").value = p.category;
     document.getElementById("prod-price").value = p.price;
-    
+    document.getElementById("prod-description").value = p.description || ""; // <-- NUEVA LÍNEA
+
     imageUrlInput.value = p.image;
     selectedFile = null;
     showExistingImagePreview(p.image);

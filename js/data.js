@@ -1,8 +1,11 @@
 // Configuración del negocio
-const CONFIG = {
-    whatsappNumber: "56912345678", // Reemplazar con el número de Angelo (sin +)
-    storeName: "Pulse Cycling"
+const STORE_CONFIG = {
+    storeName: "Pulse Cycling",
+    whatsapp: "56973157309",
+    whatsappDisplay: "+56 9 7315 7309",
+    email: "pulsecycling89@gmail.com"
 };
+
 
 // Lista de servicios de taller
 const SERVICES = [
