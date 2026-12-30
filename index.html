@@ -136,7 +136,7 @@
         </div>
     </section>
 
-    <!-- Sección Agendar / Contacto con fondo de cadena -->
+<!-- Sección Agendar / Contacto con fondo de cadena -->
     <section id="contacto" class="py-20 bg-[#111111] text-white relative overflow-hidden">
         <!-- Imagen de fondo (Cadena) -->
         <img src="img/cadena.jpeg" alt="Transmisión Pulse Cycling" class="absolute inset-0 w-full h-full object-cover object-center opacity-35">
@@ -147,7 +147,7 @@
             <div class="bg-[#111111]/70 backdrop-blur-md border border-white/15 rounded-3xl p-8 md:p-12 shadow-2xl">
                 <div class="text-center mb-10">
                     <h2 class="text-3xl font-black tracking-tight mb-3">Agenda tu hora en taller</h2>
-                    <p class="text-gray-300">Completa los datos y te redirigiremos a WhatsApp para confirmar disponibilidad.</p>
+                    <p class="text-gray-300">Completa los datos y envíanos tu solicitud por WhatsApp o correo para confirmar disponibilidad.</p>
                 </div>
                 <form id="booking-form" class="space-y-6">
                     <div class="grid md:grid-cols-2 gap-6">
@@ -174,10 +174,16 @@
                         <label class="block text-sm font-medium text-gray-300 mb-2">Comentarios o síntomas de la bici</label>
                         <textarea id="booking-notes" rows="3" placeholder="Ej: Salto de cadena en piñón pequeño, ruido en motor..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder-gray-400 focus:outline-none focus:border-[#E63946]"></textarea>
                     </div>
-                    <button type="submit" class="w-full py-4 bg-[#E63946] hover:bg-red-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2">
-                        <i data-lucide="message-circle" class="w-5 h-5"></i>
-                        Enviar solicitud por WhatsApp
-                    </button>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <button type="submit" class="w-full py-4 bg-[#E63946] hover:bg-red-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            Enviar por WhatsApp
+                        </button>
+                        <button type="button" id="booking-email-btn" class="w-full py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 border border-white/20">
+                            <i data-lucide="mail" class="w-5 h-5"></i>
+                            Enviar por Correo
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>

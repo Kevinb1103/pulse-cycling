@@ -152,6 +152,8 @@ function setupEventListeners() {
     if (cartOverlay) cartOverlay.addEventListener("click", closeCart);
     if (checkoutBtn) checkoutBtn.addEventListener("click", sendOrderWhatsApp);
     if (bookingForm) bookingForm.addEventListener("submit", sendBookingWhatsApp);
+    const bookingEmailBtn = document.getElementById("booking-email-btn");
+    if (bookingEmailBtn) bookingEmailBtn.addEventListener("click", sendBookingEmail);
 }
 
 function openCart() {
@@ -258,6 +260,30 @@ function sendBookingWhatsApp(e) {
     if (notes) message += `Comentarios: ${notes}\n`;
 
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank");
+}
+
+function sendBookingEmail() {
+    const form = document.getElementById("booking-form");
+    // Validamos que los campos obligatorios (Nombre, etc.) estén llenos
+    if (!form.reportValidity()) return;
+
+    const email = (typeof STORE_CONFIG !== "undefined" && STORE_CONFIG.email)
+        ? STORE_CONFIG.email
+        : "soporte@pulsecycling.cl";
+
+    const name = document.getElementById("booking-name").value;
+    const bike = document.getElementById("booking-bike").value;
+    const service = document.getElementById("booking-service").value;
+    const notes = document.getElementById("booking-notes").value;
+
+    const subject = `Solicitud de hora en taller - ${name}`;
+    let body = `Hola Pulse Cycling!\nQuiero agendar una hora en taller:\n\n`;
+    body += `Nombre: ${name}\n`;
+    body += `Bicicleta: ${bike}\n`;
+    body += `Servicio: ${service}\n`;
+    if (notes) body += `Comentarios: ${notes}\n`;
+
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 // --- 4. SEGUIMIENTO DE BICICLETA EN TALLER ---
