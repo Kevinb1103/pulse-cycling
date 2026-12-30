@@ -121,13 +121,14 @@ function renderProducts() {
 
     productsGrid.innerHTML = filtered.map(p => `
         <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-lg transition flex flex-col">
-            <div class="aspect-square bg-gray-100 overflow-hidden">
+            <div onclick="openProductModal(${p.id})" class="aspect-square bg-gray-100 overflow-hidden cursor-pointer">
                 <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between">
                 <div>
                     <span class="text-[11px] font-bold uppercase tracking-wider text-[#E63946]">${p.category}</span>
-                    <h3 class="font-bold text-lg leading-snug mt-1 mb-2">${p.name}</h3>
+                    <h3 onclick="openProductModal(${p.id})" class="font-bold text-lg leading-snug mt-1 mb-1 cursor-pointer hover:text-[#E63946] transition">${p.name}</h3>
+                    ${p.description ? `<p class="text-sm text-gray-500 line-clamp-2 mb-3">${p.description}</p>` : `<div class="mb-3"></div>`}
                 </div>
                 <div class="flex items-center justify-between pt-3 border-t border-gray-100">
                     <span class="text-xl font-black">$${p.price.toLocaleString("es-CL")}</span>
@@ -145,6 +146,35 @@ function renderProducts() {
     if (window.lucide) lucide.createIcons();
 }
 
+// --- MODAL DE DETALLE DE PRODUCTO ---
+window.openProductModal = (productId) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    const modal = document.getElementById("product-modal");
+    document.getElementById("modal-product-image").src = product.image;
+    document.getElementById("modal-product-image").alt = product.name;
+    document.getElementById("modal-product-category").textContent = product.category;
+    document.getElementById("modal-product-name").textContent = product.name;
+    document.getElementById("modal-product-description").textContent =
+        product.description || "Sin descripción adicional.";
+    document.getElementById("modal-product-price").textContent =
+        `$${product.price.toLocaleString("es-CL")}`;
+
+    const addBtn = document.getElementById("modal-add-to-cart-btn");
+    addBtn.onclick = () => {
+        addToCart(product.id);
+        closeProductModal();
+    };
+
+    modal.classList.remove("hidden");
+    if (window.lucide) lucide.createIcons();
+};
+
+function closeProductModal() {
+    const modal = document.getElementById("product-modal");
+    if (modal) modal.classList.add("hidden");
+}
 // --- 3. CARRITO DE COMPRAS ---
 function setupEventListeners() {
     if (cartToggle) cartToggle.addEventListener("click", openCart);
@@ -154,6 +184,10 @@ function setupEventListeners() {
     if (bookingForm) bookingForm.addEventListener("submit", sendBookingWhatsApp);
     const bookingEmailBtn = document.getElementById("booking-email-btn");
     if (bookingEmailBtn) bookingEmailBtn.addEventListener("click", sendBookingEmail);
+    const modalClose = document.getElementById("product-modal-close");
+    const modalOverlay = document.getElementById("product-modal-overlay");
+    if (modalClose) modalClose.addEventListener("click", closeProductModal);
+    if (modalOverlay) modalOverlay.addEventListener("click", closeProductModal);
 }
 
 function openCart() {
